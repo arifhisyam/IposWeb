@@ -1,0 +1,74 @@
+import { Button } from '@/components/common';
+import { AppLayout } from '@/layouts/app-layout';
+import { formatCurrency } from '@/lib/format';
+import { Link } from '@inertiajs/react';
+
+export default function Dashboard() {
+    const kpiCards = [
+        { label: 'Penjualan hari ini', value: formatCurrency(0) },
+        { label: 'Piutang jatuh tempo', value: formatCurrency(0) },
+        { label: 'Hutang jatuh tempo', value: formatCurrency(0) },
+        { label: 'Item di bawah stok minimum', value: '0 item' },
+    ];
+
+    return (
+        <AppLayout
+            title="Dashboard"
+            pageTitle="Ringkasan hari ini"
+            activeMenu="dashboard"
+            actions={
+                <>
+                    <Button variant="outline" size="md" type="button">
+                        Gudang Utama
+                    </Button>
+                    <Link
+                        href="/pos"
+                        className="inline-flex h-9 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#1E40AF]"
+                    >
+                        Buka Kasir
+                    </Link>
+                </>
+            }
+        >
+            <div className="space-y-5">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    {kpiCards.map((card) => (
+                        <div key={card.label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+                            <p className="text-xs font-medium text-slate-500">{card.label}</p>
+                            <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">{card.value}</p>
+                        </div>
+                    ))}
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-7">
+                        <h2 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                            Penjualan 7 hari terakhir
+                        </h2>
+                        <div className="mt-4 flex h-44 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/50 text-sm text-slate-400">
+                            Grafik penjualan akan tampil setelah modul penjualan aktif.
+                        </div>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-5">
+                        <h2 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                            Stok di bawah minimum
+                        </h2>
+                        <div className="mt-4 flex h-44 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/50 text-sm text-slate-400">
+                            Belum ada item di bawah batas stok minimum.
+                        </div>
+                    </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+                    <h2 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                        Jatuh tempo minggu ini
+                    </h2>
+                    <div className="mt-4 flex h-28 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/50 text-sm text-slate-400">
+                        Belum ada hutang atau piutang jatuh tempo minggu ini.
+                    </div>
+                </div>
+            </div>
+        </AppLayout>
+    );
+}
