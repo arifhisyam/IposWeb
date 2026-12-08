@@ -1,3 +1,16 @@
+export interface RoleSummary {
+    id: number;
+    code: string;
+    name: string;
+}
+
+export interface WarehouseSummary {
+    id: number;
+    code: string;
+    name: string;
+    is_default?: boolean;
+}
+
 export interface User {
     id: number;
     username: string;
@@ -7,6 +20,11 @@ export interface User {
     is_super_admin: boolean;
     role_label: string;
     warehouse_label: string;
+    roles: RoleSummary[];
+    warehouses: WarehouseSummary[];
+    default_warehouse: WarehouseSummary | null;
+    permissions: string[];
+    max_discount_percent: string;
 }
 
 export interface FlashMessages {

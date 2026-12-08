@@ -1,9 +1,12 @@
 import { Button } from '@/components/common';
 import { AppLayout } from '@/layouts/app-layout';
 import { formatCurrency } from '@/lib/format';
+import { usePermission } from '@/lib/permissions';
 import { Link } from '@inertiajs/react';
 
 export default function Dashboard() {
+    const { user, can } = usePermission();
+
     const kpiCards = [
         { label: 'Penjualan hari ini', value: formatCurrency(0) },
         { label: 'Piutang jatuh tempo', value: formatCurrency(0) },
@@ -19,14 +22,16 @@ export default function Dashboard() {
             actions={
                 <>
                     <Button variant="outline" size="md" type="button">
-                        Gudang Utama
+                        {user?.warehouse_label ?? 'Gudang Utama'}
                     </Button>
-                    <Link
-                        href="/pos"
-                        className="inline-flex h-9 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#1E40AF]"
-                    >
-                        Buka Kasir
-                    </Link>
+                    {can('pos.view') ? (
+                        <Link
+                            href="/pos"
+                            className="inline-flex h-9 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#1E40AF]"
+                        >
+                            Buka Kasir
+                        </Link>
+                    ) : null}
                 </>
             }
         >

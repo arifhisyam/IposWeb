@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Role extends Model
 {
+    public const CODE_SUPER_ADMIN = 'super_admin';
+
     protected $fillable = [
         'code',
         'name',
@@ -31,5 +33,10 @@ class Role extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_role');
+    }
+
+    public function isSuperAdminRole(): bool
+    {
+        return $this->code === self::CODE_SUPER_ADMIN;
     }
 }

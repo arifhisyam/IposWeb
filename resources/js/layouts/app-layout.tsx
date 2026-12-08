@@ -1,11 +1,11 @@
 import { BrandLogo } from '@/components/common/brand-logo';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
-import { MAIN_MENUS, type MainMenuItem } from '@/config/navigation';
+import { filterMenusForUser, MAIN_MENUS, type MainMenuItem } from '@/config/navigation';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ChevronDown, ChevronRight, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 const EXPANDED_STORAGE_KEY = 'ipos.sidebar.expanded';
 let persistedExpandedMenus: Record<string, boolean> | null = null;
@@ -68,6 +68,7 @@ export function AppLayout({
 }: AppLayoutProps) {
     const { auth } = usePage<SharedData>().props;
     const user = auth.user;
+    const visibleMenus = useMemo(() => filterMenusForUser(MAIN_MENUS, user), [user]);
 
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
@@ -212,7 +213,7 @@ export function AppLayout({
                 aria-label="Menu utama"
                 className="sidebar-scroll flex-1 space-y-1 overflow-y-auto px-3 py-2"
             >
-                {MAIN_MENUS.map(renderMenuItem)}
+                {visibleMenus.map(renderMenuItem)}
             </nav>
 
             <div className="shrink-0 border-t border-slate-800/80 p-3.5">

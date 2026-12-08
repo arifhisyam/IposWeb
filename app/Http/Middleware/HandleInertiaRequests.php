@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Warehouse;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -37,20 +38,60 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
 
+        $userPayload = null;
+        if ($user !== null) {
+            $roles = $user->roles()
+                ->orderBy('name')
+                ->get(['roles.id', 'roles.code', 'roles.name', 'roles.max_discount_percent']);
+
+            $warehouses = $user->is_super_admin
+                ? Warehouse::query()->where('is_active', true)->orderByDesc('is_default')->orderBy('name')->get(['id', 'code', 'name', 'is_default'])
+                : $user->warehouses()->where('warehouses.is_active', true)->orderByPivot('is_default', 'desc')->orderBy('warehouses.name')->get(['warehouses.id', 'warehouses.code', 'warehouses.name']);
+
+            $defaultWarehouse = $user->defaultWarehouse();
+
+            $roleLabel = $user->is_super_admin
+                ? 'Super Admin'
+                : ($roles->isNotEmpty() ? $roles->pluck('name')->implode(', ') : 'Tanpa Grup');
+
+            $warehouseLabel = $defaultWarehouse?->name
+                ?? ($user->is_super_admin ? 'Semua Gudang' : 'Belum Ada Gudang');
+
+            $userPayload = [
+                'id' => $user->id,
+                'username' => $user->username,
+                'name' => $user->name,
+                'email' => $user->email,
+                'is_active' => $user->is_active,
+                'is_super_admin' => $user->is_super_admin,
+                'role_label' => $roleLabel,
+                'warehouse_label' => $warehouseLabel,
+                'roles' => $roles->map(fn ($role) => [
+                    'id' => $role->id,
+                    'code' => $role->code,
+                    'name' => $role->name,
+                ])->values()->all(),
+                'warehouses' => $warehouses->map(fn ($wh) => [
+                    'id' => $wh->id,
+                    'code' => $wh->code,
+                    'name' => $wh->name,
+                    'is_default' => $defaultWarehouse !== null && $defaultWarehouse->id === $wh->id,
+                ])->values()->all(),
+                'default_warehouse' => $defaultWarehouse ? [
+                    'id' => $defaultWarehouse->id,
+                    'code' => $defaultWarehouse->code,
+                    'name' => $defaultWarehouse->name,
+                ] : null,
+                'permissions' => $user->permissionCodes(),
+                'max_discount_percent' => $user->maxDiscountPercent(),
+            ];
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name', 'IPOS 4.0'),
             'auth' => [
-                'user' => $user ? [
-                    'id' => $user->id,
-                    'username' => $user->username,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'is_active' => $user->is_active,
-                    'is_super_admin' => $user->is_super_admin,
-                    'role_label' => $user->is_super_admin ? 'Super Admin' : 'Pengguna',
-                    'warehouse_label' => 'Gudang Utama',
-                ] : null,
+                'user' => $userPayload,
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

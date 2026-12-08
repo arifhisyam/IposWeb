@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\DecimalHelper;
+use App\Support\PermissionRegistry;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,8 +13,11 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /** @var list<string>|null */
+    private ?array $cachedPermissionCodes = null;
 
     /**
      * The attributes that are mass assignable.
@@ -67,14 +72,53 @@ class User extends Authenticatable
 
     public function defaultWarehouse(): ?Warehouse
     {
-        return $this->warehouses()->wherePivot('is_default', true)->first()
-            ?? $this->warehouses()->first()
-            ?? Warehouse::where('is_default', true)->first();
+        $assigned = $this->warehouses()->where('warehouses.is_active', true)->wherePivot('is_default', true)->first()
+            ?? $this->warehouses()->where('warehouses.is_active', true)->first();
+
+        if ($assigned !== null) {
+            return $assigned;
+        }
+
+        return $this->is_super_admin
+            ? Warehouse::where('is_default', true)->where('is_active', true)->first()
+            : null;
     }
 
     public function cashierShifts(): HasMany
     {
         return $this->hasMany(CashierShift::class);
+    }
+
+    public function clearPermissionCache(): void
+    {
+        $this->cachedPermissionCodes = null;
+    }
+
+    /**
+     * All effective permission codes merged across the user's roles.
+     *
+     * @return list<string>
+     */
+    public function permissionCodes(): array
+    {
+        if ($this->is_super_admin) {
+            return PermissionRegistry::codes();
+        }
+
+        if ($this->cachedPermissionCodes !== null) {
+            return $this->cachedPermissionCodes;
+        }
+
+        $codes = Permission::query()
+            ->whereHas('roles.users', fn ($query) => $query->where('users.id', $this->id))
+            ->distinct()
+            ->pluck('code')
+            ->values()
+            ->all();
+
+        $this->cachedPermissionCodes = $codes;
+
+        return $codes;
     }
 
     public function hasPermission(string $permissionCode): bool
@@ -83,9 +127,49 @@ class User extends Authenticatable
             return true;
         }
 
-        return $this->roles()
-            ->whereHas('permissions', fn ($query) => $query->where('code', $permissionCode))
-            ->exists();
+        return in_array($permissionCode, $this->permissionCodes(), true);
+    }
+
+    /**
+     * Check whether the user holds at least one of the given permissions.
+     *
+     * @param  list<string>  $permissionCodes
+     */
+    public function hasAnyPermission(array $permissionCodes): bool
+    {
+        if ($this->is_super_admin) {
+            return true;
+        }
+
+        $granted = $this->permissionCodes();
+
+        foreach ($permissionCodes as $code) {
+            if (in_array($code, $granted, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function canViewCost(): bool
+    {
+        return $this->hasPermission(PermissionRegistry::SPECIAL_VIEW_COST);
+    }
+
+    public function canEditPrice(): bool
+    {
+        return $this->hasPermission(PermissionRegistry::SPECIAL_EDIT_PRICE);
+    }
+
+    public function canGiveDiscount(): bool
+    {
+        return $this->hasPermission(PermissionRegistry::SPECIAL_GIVE_DISCOUNT);
+    }
+
+    public function canSellBelowCost(): bool
+    {
+        return $this->hasPermission(PermissionRegistry::SPECIAL_SELL_BELOW_COST);
     }
 
     public function maxDiscountPercent(): string
@@ -94,8 +178,56 @@ class User extends Authenticatable
             return '100.0000';
         }
 
-        $max = $this->roles()->max('max_discount_percent');
+        $roles = $this->roles()
+            ->whereHas('permissions', fn ($query) => $query->where('code', PermissionRegistry::SPECIAL_GIVE_DISCOUNT))
+            ->get(['roles.id', 'roles.max_discount_percent']);
 
-        return $max !== null ? (string) $max : '0.0000';
+        $highest = '0.0000';
+        foreach ($roles as $role) {
+            $highest = DecimalHelper::max($highest, (string) $role->max_discount_percent, 4);
+        }
+
+        return $highest;
+    }
+
+    /**
+     * Warehouse IDs this user is allowed to access.
+     *
+     * @return list<int>
+     */
+    public function accessibleWarehouseIds(): array
+    {
+        if ($this->is_super_admin) {
+            return Warehouse::query()
+                ->where('is_active', true)
+                ->pluck('id')
+                ->map(fn ($id) => (int) $id)
+                ->values()
+                ->all();
+        }
+
+        return $this->warehouses()
+            ->pluck('warehouses.id')
+            ->map(fn ($id) => (int) $id)
+            ->values()
+            ->all();
+    }
+
+    public function canAccessWarehouse(int $warehouseId): bool
+    {
+        if ($this->is_super_admin) {
+            return Warehouse::query()->whereKey($warehouseId)->where('is_active', true)->exists();
+        }
+
+        return $this->warehouses()->whereKey($warehouseId)->exists();
+    }
+
+    public function isProtectedSuperAdmin(): bool
+    {
+        if ($this->is_super_admin) {
+            return true;
+        }
+
+        return $this->roles()->where('code', Role::CODE_SUPER_ADMIN)->exists();
     }
 }

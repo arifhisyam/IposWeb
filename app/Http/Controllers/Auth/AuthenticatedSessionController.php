@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
+use App\Services\AuditLogService;
+use App\Support\PermissionRegistry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +15,10 @@ use Inertia\Response;
 
 class AuthenticatedSessionController extends Controller
 {
+    public function __construct(
+        private readonly AuditLogService $auditLogService,
+    ) {}
+
     /**
      * Show the login page.
      */
@@ -31,6 +38,22 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        if ($user !== null) {
+            $this->auditLogService->record(
+                action: 'auth.login',
+                auditable: $user,
+                summary: "Login berhasil oleh {$user->username}",
+                actor: $user,
+            );
+
+            $fallbackRoute = PermissionRegistry::firstAccessibleRouteName($user) ?? 'dashboard';
+
+            return redirect()->intended(route($fallbackRoute, absolute: false));
+        }
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
@@ -39,6 +62,18 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        if ($user !== null) {
+            $this->auditLogService->record(
+                action: 'auth.logout',
+                auditable: $user,
+                summary: "Logout oleh {$user->username}",
+                actor: $user,
+            );
+        }
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

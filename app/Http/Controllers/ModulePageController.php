@@ -183,6 +183,76 @@ class ModulePageController extends Controller
         );
     }
 
+    public function inventoryOpening(): Response
+    {
+        return $this->renderModule(
+            title: 'Saldo Awal Stok',
+            subtitle: 'Pencatatan saldo awal stok barang per gudang beserta nilai HPP awal.',
+            activeMenu: 'inventory',
+            activeSubmenu: 'inventory.opening',
+        );
+    }
+
+    public function inventoryIn(): Response
+    {
+        return $this->renderModule(
+            title: 'Item Masuk',
+            subtitle: 'Pencatatan penambahan stok di luar pembelian dengan jurnal penyesuaian.',
+            activeMenu: 'inventory',
+            activeSubmenu: 'inventory.in',
+        );
+    }
+
+    public function inventoryOut(): Response
+    {
+        return $this->renderModule(
+            title: 'Item Keluar',
+            subtitle: 'Pencatatan pengurangan stok untuk pemakaian, kerusakan, atau kehilangan.',
+            activeMenu: 'inventory',
+            activeSubmenu: 'inventory.out',
+        );
+    }
+
+    public function inventoryOpname(): Response
+    {
+        return $this->renderModule(
+            title: 'Stok Opname',
+            subtitle: 'Penghitungan stok fisik dan penyesuaian selisih terhadap stok sistem.',
+            activeMenu: 'inventory',
+            activeSubmenu: 'inventory.opname',
+        );
+    }
+
+    public function inventoryTransfer(): Response
+    {
+        return $this->renderModule(
+            title: 'Transfer Gudang',
+            subtitle: 'Pemindahan stok antar gudang tanpa mengubah rata-rata HPP item.',
+            activeMenu: 'inventory',
+            activeSubmenu: 'inventory.transfer',
+        );
+    }
+
+    public function inventoryAssembly(): Response
+    {
+        return $this->renderModule(
+            title: 'Perakitan',
+            subtitle: 'Perakitan barang paket dari komponen atau pembongkaran kembali ke komponen.',
+            activeMenu: 'inventory',
+            activeSubmenu: 'inventory.assembly',
+        );
+    }
+
+    public function inventoryStockCard(): Response
+    {
+        return $this->renderModule(
+            title: 'Kartu Stok & Saldo',
+            subtitle: 'Pantau saldo stok per gudang dan riwayat mutasi masuk/keluar setiap item.',
+            activeMenu: 'inventory',
+            activeSubmenu: 'inventory.stock-card',
+        );
+    }
+
     public function accounting(): Response
     {
         return $this->renderModule(
@@ -192,12 +262,102 @@ class ModulePageController extends Controller
         );
     }
 
+    public function accountingAccounts(): Response
+    {
+        return $this->renderModule(
+            title: 'Daftar Perkiraan',
+            subtitle: 'Pengelolaan bagan akun (COA) harta, kewajiban, modal, pendapatan, HPP, dan beban.',
+            activeMenu: 'accounting',
+            activeSubmenu: 'accounting.accounts',
+        );
+    }
+
+    public function accountingSettings(): Response
+    {
+        return $this->renderModule(
+            title: 'Setting Akun',
+            subtitle: 'Pemetaan akun otomatis untuk pembelian, penjualan, kas, HPP, dan persediaan.',
+            activeMenu: 'accounting',
+            activeSubmenu: 'accounting.account-settings',
+        );
+    }
+
+    public function accountingJournals(): Response
+    {
+        return $this->renderModule(
+            title: 'Jurnal Umum',
+            subtitle: 'Pencatatan jurnal manual dan penelusuran jurnal otomatis dari transaksi.',
+            activeMenu: 'accounting',
+            activeSubmenu: 'accounting.journals',
+        );
+    }
+
+    public function accountingCashIn(): Response
+    {
+        return $this->renderModule(
+            title: 'Kas Masuk',
+            subtitle: 'Pencatatan penerimaan kas/bank di luar pelunasan piutang penjualan.',
+            activeMenu: 'accounting',
+            activeSubmenu: 'accounting.cash-in',
+        );
+    }
+
+    public function accountingCashOut(): Response
+    {
+        return $this->renderModule(
+            title: 'Kas Keluar',
+            subtitle: 'Pencatatan pengeluaran kas/bank untuk biaya operasional dan non-pembelian.',
+            activeMenu: 'accounting',
+            activeSubmenu: 'accounting.cash-out',
+        );
+    }
+
+    public function accountingCashTransfer(): Response
+    {
+        return $this->renderModule(
+            title: 'Transfer Kas',
+            subtitle: 'Pemindahan saldo antar kas dan rekening bank perusahaan.',
+            activeMenu: 'accounting',
+            activeSubmenu: 'accounting.cash-transfer',
+        );
+    }
+
     public function dataProcess(): Response
     {
         return $this->renderModule(
             title: 'Proses Data',
             subtitle: 'Tutup periode bulanan/tahunan, impor Excel/iPos 3.x, serta backup dan restore database.',
             activeMenu: 'data-process',
+        );
+    }
+
+    public function dataProcessPeriods(): Response
+    {
+        return $this->renderModule(
+            title: 'Tutup & Buka Periode',
+            subtitle: 'Penguncian periode akuntansi bulanan/tahunan agar transaksi tertutup tidak berubah.',
+            activeMenu: 'data-process',
+            activeSubmenu: 'data-process.periods',
+        );
+    }
+
+    public function dataProcessImport(): Response
+    {
+        return $this->renderModule(
+            title: 'Impor Data',
+            subtitle: 'Impor master item, pelanggan, supplier, dan saldo awal dari Excel/CSV.',
+            activeMenu: 'data-process',
+            activeSubmenu: 'data-process.import',
+        );
+    }
+
+    public function dataProcessBackup(): Response
+    {
+        return $this->renderModule(
+            title: 'Backup & Restore',
+            subtitle: 'Cadangkan basis data dan pulihkan data perusahaan secara aman.',
+            activeMenu: 'data-process',
+            activeSubmenu: 'data-process.backup',
         );
     }
 
@@ -252,10 +412,26 @@ class ModulePageController extends Controller
 
     public function settings(): Response
     {
+        return Inertia::render('settings/index');
+    }
+
+    public function settingsGeneral(): Response
+    {
         return $this->renderModule(
-            title: 'Pengaturan',
-            subtitle: 'Pengguna, grup akses, profil perusahaan, tema, format nomor transaksi, dan perangkat.',
+            title: 'Perusahaan & Umum',
+            subtitle: 'Profil perusahaan, header/footer struk, dan pengaturan umum aplikasi.',
             activeMenu: 'settings',
+            activeSubmenu: 'settings.general',
+        );
+    }
+
+    public function settingsNumberFormats(): Response
+    {
+        return $this->renderModule(
+            title: 'Format Nomor',
+            subtitle: 'Pengaturan awalan, pola tanggal, dan nomor urut otomatis setiap dokumen.',
+            activeMenu: 'settings',
+            activeSubmenu: 'settings.number-formats',
         );
     }
 
