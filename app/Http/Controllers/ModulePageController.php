@@ -415,26 +415,6 @@ class ModulePageController extends Controller
         return Inertia::render('settings/index');
     }
 
-    public function settingsGeneral(): Response
-    {
-        return $this->renderModule(
-            title: 'Perusahaan & Umum',
-            subtitle: 'Profil perusahaan, header/footer struk, dan pengaturan umum aplikasi.',
-            activeMenu: 'settings',
-            activeSubmenu: 'settings.general',
-        );
-    }
-
-    public function settingsNumberFormats(): Response
-    {
-        return $this->renderModule(
-            title: 'Format Nomor',
-            subtitle: 'Pengaturan awalan, pola tanggal, dan nomor urut otomatis setiap dokumen.',
-            activeMenu: 'settings',
-            activeSubmenu: 'settings.number-formats',
-        );
-    }
-
     private function renderModule(
         string $title,
         string $subtitle,

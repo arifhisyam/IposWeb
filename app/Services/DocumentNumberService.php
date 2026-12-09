@@ -97,16 +97,28 @@ class DocumentNumberService
             ->firstOrFail();
     }
 
-    private function resolveJakartaDate(?CarbonInterface $date): Carbon
-    {
-        if ($date === null) {
-            return Carbon::now(self::TIMEZONE);
-        }
+    /**
+     * Preview a custom format without persisting changes or incrementing sequence.
+     */
+    public function previewCustom(
+        string $prefix,
+        string $pattern,
+        int $seqPadding,
+        int $sequenceNumber = 1,
+        ?CarbonInterface $date = null,
+    ): string {
+        $targetDate = $this->resolveJakartaDate($date);
 
-        return Carbon::instance($date->toDateTime())->setTimezone(self::TIMEZONE);
+        return $this->formatWithValues(
+            prefix: $prefix,
+            pattern: $pattern,
+            seqPadding: $seqPadding,
+            date: $targetDate,
+            number: max(1, $sequenceNumber),
+        );
     }
 
-    private function resolvePeriodKey(string $resetPeriod, Carbon $date): string
+    public function resolvePeriodKey(string $resetPeriod, Carbon $date): string
     {
         return match ($resetPeriod) {
             'daily' => $date->format('Y-m-d'),
@@ -116,22 +128,47 @@ class DocumentNumberService
         };
     }
 
+    private function resolveJakartaDate(?CarbonInterface $date): Carbon
+    {
+        if ($date === null) {
+            return Carbon::now(self::TIMEZONE);
+        }
+
+        return Carbon::instance($date->toDateTime())->setTimezone(self::TIMEZONE);
+    }
+
     private function formatPattern(NumberFormat $format, Carbon $date, int $number): string
     {
+        return $this->formatWithValues(
+            prefix: $format->prefix,
+            pattern: $format->pattern,
+            seqPadding: $format->seq_padding,
+            date: $date,
+            number: $number,
+        );
+    }
+
+    private function formatWithValues(
+        string $prefix,
+        string $pattern,
+        int $seqPadding,
+        Carbon $date,
+        int $number,
+    ): string {
         $result = str_replace(
             ['{PREFIX}', '{YYYY}', '{YY}', '{MM}', '{DD}'],
             [
-                $format->prefix,
+                $prefix,
                 $date->format('Y'),
                 $date->format('y'),
                 $date->format('m'),
                 $date->format('d'),
             ],
-            $format->pattern
+            $pattern
         );
 
-        $result = preg_replace_callback('/\{SEQ(?::(\d+))?\}/', function (array $matches) use ($format, $number): string {
-            $padding = isset($matches[1]) ? (int) $matches[1] : $format->seq_padding;
+        $result = preg_replace_callback('/\{SEQ(?::(\d+))?\}/', function (array $matches) use ($seqPadding, $number): string {
+            $padding = isset($matches[1]) ? (int) $matches[1] : $seqPadding;
 
             return str_pad((string) $number, max(1, $padding), '0', STR_PAD_LEFT);
         }, $result) ?? $result;

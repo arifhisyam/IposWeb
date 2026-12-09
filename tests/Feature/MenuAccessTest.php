@@ -95,6 +95,14 @@ class MenuAccessTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('settings/audit-logs/index'));
 
+        $this->get('/settings/general')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('settings/general/index'));
+
+        $this->get('/settings/number-formats')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('settings/number-formats/index'));
+
         $placeholderRoutes = [
             ['/master-data', 'master-data', null],
             ['/master-data/items', 'master-data', 'master-data.items'],
@@ -136,8 +144,6 @@ class MenuAccessTest extends TestCase
             ['/reports/payables-receivables', 'reports', 'reports.payables-receivables'],
             ['/reports/inventory', 'reports', 'reports.inventory'],
             ['/reports/profit-loss', 'reports', 'reports.profit-loss'],
-            ['/settings/general', 'settings', 'settings.general'],
-            ['/settings/number-formats', 'settings', 'settings.number-formats'],
         ];
 
         foreach ($placeholderRoutes as [$url, $activeMenu, $activeSubmenu]) {

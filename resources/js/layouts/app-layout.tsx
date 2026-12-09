@@ -1,6 +1,7 @@
 import { BrandLogo } from '@/components/common/brand-logo';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { filterMenusForUser, MAIN_MENUS, type MainMenuItem } from '@/config/navigation';
+import { applyAppearance } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
@@ -66,9 +67,13 @@ export function AppLayout({
     actions,
     children,
 }: AppLayoutProps) {
-    const { auth } = usePage<SharedData>().props;
+    const { auth, appearance } = usePage<SharedData>().props;
     const user = auth.user;
     const visibleMenus = useMemo(() => filterMenusForUser(MAIN_MENUS, user), [user]);
+
+    useEffect(() => {
+        applyAppearance(appearance);
+    }, [appearance]);
 
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
@@ -131,7 +136,7 @@ export function AppLayout({
                         className={cn(
                             'flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors',
                             isParentActive && !activeSubmenu
-                                ? 'bg-[#1D4ED8] text-white'
+                                ? 'bg-accent-600 text-white'
                                 : isParentActive
                                   ? 'bg-[#131D33] text-white'
                                   : 'text-slate-400 hover:bg-[#131D33] hover:text-slate-100',
@@ -154,7 +159,7 @@ export function AppLayout({
                         className={cn(
                             'flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors',
                             isParentActive
-                                ? 'bg-[#1D4ED8] text-white'
+                                ? 'bg-accent-600 text-white'
                                 : 'text-slate-400 hover:bg-[#131D33] hover:text-slate-100',
                         )}
                     >
@@ -175,7 +180,7 @@ export function AppLayout({
                                     className={cn(
                                         'flex items-center rounded-lg px-3 py-1.5 text-[13px] transition-colors',
                                         isSubActive
-                                            ? 'bg-[#172554] font-medium text-white'
+                                            ? 'bg-sidebar-sub font-medium text-white'
                                             : 'text-slate-400 hover:bg-[#131D33] hover:text-slate-200',
                                     )}
                                 >
@@ -247,7 +252,7 @@ export function AppLayout({
         <>
             <Head title={title} />
 
-            <div className="flex min-h-screen bg-[#EEF2F6]">
+            <div className="flex min-h-screen bg-[#EEF2F6] dark:bg-[#090F1D]">
                 {/* Desktop Sidebar */}
                 <aside className="hidden w-[232px] shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen">
                     {sidebarContent}
@@ -266,29 +271,43 @@ export function AppLayout({
                 ) : null}
 
                 {/* Main Content */}
-                <div className="flex min-w-0 flex-1 flex-col">
-                    <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-3">
+                <div
+                    className="relative flex min-w-0 flex-1 flex-col bg-cover bg-fixed bg-center"
+                    style={
+                        appearance?.background_url
+                            ? { backgroundImage: `url("${appearance.background_url}")` }
+                            : undefined
+                    }
+                >
+                    {appearance?.background_url ? (
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-[#EEF2F6]/80 backdrop-blur-[1px] dark:bg-[#090F1D]/85"
+                        />
+                    ) : null}
+
+                    <header className="relative z-10 flex min-h-16 flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-3">
                         <div className="flex items-center gap-3">
                             <button
                                 type="button"
                                 onClick={() => setMobileMenuOpen(true)}
                                 aria-label="Buka menu"
-                                className="rounded-lg border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-50 lg:hidden"
+                                className="rounded-lg border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-50 lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 <Menu className="h-5 w-5" />
                             </button>
                             <div>
-                                <h1 className="text-[22px] font-semibold tracking-tight text-slate-900">
+                                <h1 className="text-[22px] font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                                     {pageTitle ?? title}
                                 </h1>
-                                {subtitle ? <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p> : null}
+                                {subtitle ? <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p> : null}
                             </div>
                         </div>
 
                         {actions ? <div className="flex flex-wrap items-center gap-2.5">{actions}</div> : null}
                     </header>
 
-                    <main className="flex-1 px-6 pt-2 pb-8">{children}</main>
+                    <main className="relative z-10 flex-1 px-6 pt-2 pb-8">{children}</main>
                 </div>
             </div>
 

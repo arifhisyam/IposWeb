@@ -1,7 +1,9 @@
 import { BrandLogo, Button, FormField, PasswordInput, TextInput } from '@/components/common';
-import { Head, useForm } from '@inertiajs/react';
+import { applyAppearance } from '@/lib/theme';
+import { type SharedData } from '@/types';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import { BarChart3, Boxes, Monitor, ReceiptText } from 'lucide-react';
-import { type FormEvent } from 'react';
+import { useEffect, type FormEvent } from 'react';
 
 interface LoginProps {
     status?: string;
@@ -27,6 +29,12 @@ const FEATURES = [
 ];
 
 export default function Login({ status }: LoginProps) {
+    const { appearance, company } = usePage<SharedData>().props;
+
+    useEffect(() => {
+        applyAppearance(appearance);
+    }, [appearance]);
+
     const { data, setData, post, processing, errors, reset } = useForm({
         username: '',
         password: '',
@@ -63,12 +71,33 @@ export default function Login({ status }: LoginProps) {
                         })}
                     </div>
 
-                    <div className="text-xs text-slate-500">Versi 4.0</div>
+                    <div className="text-xs text-slate-400">
+                        {company?.address || company?.phone ? (
+                            <p className="mb-1 text-slate-300">
+                                {[company?.address, company?.phone].filter(Boolean).join(' · ')}
+                            </p>
+                        ) : null}
+                        <span className="text-slate-500">Versi 4.0</span>
+                    </div>
                 </div>
 
                 {/* Right Login Form Panel */}
-                <div className="flex flex-1 flex-col justify-center bg-[#EEF2F6] px-6 py-12 sm:px-12">
-                    <div className="mx-auto w-full max-w-[380px]">
+                <div
+                    className="relative flex flex-1 flex-col justify-center bg-[#EEF2F6] bg-cover bg-center px-6 py-12 sm:px-12 dark:bg-[#090F1D]"
+                    style={
+                        appearance?.background_url
+                            ? { backgroundImage: `url("${appearance.background_url}")` }
+                            : undefined
+                    }
+                >
+                    {appearance?.background_url ? (
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-[#EEF2F6]/80 backdrop-blur-[1px] dark:bg-[#090F1D]/85"
+                        />
+                    ) : null}
+
+                    <div className="relative z-10 mx-auto w-full max-w-[380px] rounded-2xl border border-slate-200/70 bg-white/90 p-6 shadow-xs backdrop-blur-xs sm:p-7 dark:border-slate-800 dark:bg-slate-900/90">
                         <div className="mb-8 flex justify-center lg:hidden">
                             <div className="rounded-xl bg-[#0B1324] px-4 py-2.5">
                                 <BrandLogo />
@@ -76,14 +105,14 @@ export default function Login({ status }: LoginProps) {
                         </div>
 
                         <div className="space-y-1.5">
-                            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Masuk</h1>
-                            <p className="text-sm text-slate-500">
+                            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Masuk</h1>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">
                                 Gunakan akun dari administrator. Pendaftaran tidak tersedia.
                             </p>
                         </div>
 
                         {status ? (
-                            <div className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-700">
+                            <div className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
                                 {status}
                             </div>
                         ) : null}
@@ -122,7 +151,7 @@ export default function Login({ status }: LoginProps) {
                             </div>
                         </form>
 
-                        <p className="mt-5 text-xs text-slate-500">
+                        <p className="mt-5 text-xs text-slate-500 dark:text-slate-400">
                             Lupa password? Hubungi administrator atau super admin.
                         </p>
                     </div>

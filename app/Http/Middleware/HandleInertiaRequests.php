@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Warehouse;
+use App\Services\GeneralSettingService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -87,9 +88,14 @@ class HandleInertiaRequests extends Middleware
             ];
         }
 
+        $shared = app(GeneralSettingService::class)->getSharedPayload();
+
         return [
             ...parent::share($request),
             'name' => config('app.name', 'IPOS 4.0'),
+            'company' => $shared['company'],
+            'generalSettings' => $shared['general'],
+            'appearance' => $shared['appearance'],
             'auth' => [
                 'user' => $userPayload,
             ],

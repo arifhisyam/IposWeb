@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\ModulePageController;
 use App\Http\Controllers\Settings\AuditLogController;
+use App\Http\Controllers\Settings\GeneralSettingController;
+use App\Http\Controllers\Settings\NumberFormatController;
 use App\Http\Controllers\Settings\RoleController;
 use App\Http\Controllers\Settings\UserController;
 use App\Support\PermissionRegistry;
@@ -207,12 +209,25 @@ Route::middleware(['auth', 'active'])->group(function () use ($modulePermission)
             ->middleware('permission:settings.audit-logs.export')
             ->name('audit-logs.export');
 
-        Route::get('general', [ModulePageController::class, 'settingsGeneral'])
+        Route::get('general', [GeneralSettingController::class, 'index'])
             ->middleware('permission:settings.general.view')
             ->name('general');
-        Route::get('number-formats', [ModulePageController::class, 'settingsNumberFormats'])
+        Route::post('general/company', [GeneralSettingController::class, 'updateCompany'])
+            ->middleware('permission:settings.general.edit')
+            ->name('general.company.update');
+        Route::put('general/preferences', [GeneralSettingController::class, 'updateGeneral'])
+            ->middleware('permission:settings.general.edit')
+            ->name('general.preferences.update');
+        Route::post('general/appearance', [GeneralSettingController::class, 'updateAppearance'])
+            ->middleware('permission:settings.general.edit')
+            ->name('general.appearance.update');
+
+        Route::get('number-formats', [NumberFormatController::class, 'index'])
             ->middleware('permission:settings.number-formats.view')
             ->name('number-formats');
+        Route::put('number-formats/{numberFormat}', [NumberFormatController::class, 'update'])
+            ->middleware('permission:settings.number-formats.edit')
+            ->name('number-formats.update');
     });
 });
 

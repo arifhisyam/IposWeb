@@ -51,23 +51,23 @@ export function ConfirmDialog({
             aria-modal="true"
             aria-labelledby="confirm-dialog-title"
         >
-            <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
+            <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
                         <div
                             className={
                                 variant === 'danger'
-                                    ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600'
-                                    : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#1D4ED8]'
+                                    ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400'
+                                    : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-600'
                             }
                         >
                             <AlertTriangle className="h-5 w-5" />
                         </div>
                         <div>
-                            <h3 id="confirm-dialog-title" className="text-base font-semibold text-slate-900">
+                            <h3 id="confirm-dialog-title" className="text-base font-semibold text-slate-900 dark:text-slate-100">
                                 {title}
                             </h3>
-                            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{description}</p>
+                            <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{description}</p>
                         </div>
                     </div>
                     <button
@@ -75,7 +75,7 @@ export function ConfirmDialog({
                         disabled={processing}
                         onClick={onCancel}
                         aria-label="Tutup dialog"
-                        className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-50"
+                        className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-50 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                     >
                         <X className="h-4 w-4" />
                     </button>

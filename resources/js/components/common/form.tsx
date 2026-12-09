@@ -14,18 +14,18 @@ interface FormFieldProps {
 export function FormField({ label, htmlFor, required, error, hint, className, children }: FormFieldProps) {
     return (
         <div className={cn('space-y-1.5', className)}>
-            <label htmlFor={htmlFor} className="block text-xs font-medium text-slate-600">
+            <label htmlFor={htmlFor} className="block text-xs font-medium text-slate-600 dark:text-slate-300">
                 {label}
                 {required ? <span className="ml-0.5 text-red-600">*</span> : null}
             </label>
             {children}
-            {error ? <p className="text-xs text-red-600">{error}</p> : hint ? <p className="text-xs text-slate-400">{hint}</p> : null}
+            {error ? <p className="text-xs text-red-600 dark:text-red-400">{error}</p> : hint ? <p className="text-xs text-slate-400 dark:text-slate-400">{hint}</p> : null}
         </div>
     );
 }
 
 const baseControlClass =
-    'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
+    'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-accent-600 focus:ring-2 focus:ring-accent-600/15 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-slate-800/60 dark:disabled:text-slate-400';
 
 export interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
     hasError?: boolean;
@@ -66,7 +66,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(({
                 type="button"
                 tabIndex={-1}
                 onClick={() => setVisible((prev) => !prev)}
-                className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-3.5 text-xs font-medium text-[#1D4ED8] hover:text-[#1E40AF]"
+                className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-3.5 text-xs font-medium text-accent-600 hover:text-accent-700"
             >
                 {visible ? 'Sembunyikan' : 'Tampilkan'}
             </button>
@@ -148,8 +148,8 @@ export function SegmentedControl<T extends string>({ options, value, onChange, c
                         className={cn(
                             'cursor-pointer rounded-lg border px-3.5 py-1.5 text-sm font-medium transition-colors',
                             active
-                                ? 'border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8]'
-                                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
+                                ? 'border-accent-600 bg-accent-soft text-accent-600'
+                                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800',
                         )}
                     >
                         {option.label}

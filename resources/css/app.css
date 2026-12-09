@@ -2,7 +2,69 @@
 
 @plugin 'tailwindcss-animate';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+:root,
+:root[data-theme='blue'] {
+    --theme-accent-500: #3b82f6;
+    --theme-accent-600: #1d4ed8;
+    --theme-accent-700: #1e40af;
+    --theme-accent-soft: #eff6ff;
+    --theme-accent-border: #bfdbfe;
+    --theme-sidebar-sub: #172554;
+}
+
+:root[data-theme='emerald'] {
+    --theme-accent-500: #10b981;
+    --theme-accent-600: #059669;
+    --theme-accent-700: #047857;
+    --theme-accent-soft: #ecfdf5;
+    --theme-accent-border: #a7f3d0;
+    --theme-sidebar-sub: #064e3b;
+}
+
+:root[data-theme='indigo'] {
+    --theme-accent-500: #6366f1;
+    --theme-accent-600: #4f46e5;
+    --theme-accent-700: #4338ca;
+    --theme-accent-soft: #eef2ff;
+    --theme-accent-border: #c7d2fe;
+    --theme-sidebar-sub: #312e81;
+}
+
+:root[data-theme='amber'] {
+    --theme-accent-500: #f59e0b;
+    --theme-accent-600: #d97706;
+    --theme-accent-700: #b45309;
+    --theme-accent-soft: #fffbeb;
+    --theme-accent-border: #fde68a;
+    --theme-sidebar-sub: #78350f;
+}
+
+:root[data-theme='rose'] {
+    --theme-accent-500: #f43f5e;
+    --theme-accent-600: #e11d48;
+    --theme-accent-700: #be123c;
+    --theme-accent-soft: #fff1f2;
+    --theme-accent-border: #fecdd3;
+    --theme-sidebar-sub: #881337;
+}
+
+:root[data-theme='slate'] {
+    --theme-accent-500: #64748b;
+    --theme-accent-600: #334155;
+    --theme-accent-700: #1e293b;
+    --theme-accent-soft: #f1f5f9;
+    --theme-accent-border: #cbd5e1;
+    --theme-sidebar-sub: #1e293b;
+}
+
+:root.dark {
+    --theme-accent-soft: color-mix(in srgb, var(--theme-accent-500) 18%, #0f172a);
+    --theme-accent-border: color-mix(in srgb, var(--theme-accent-500) 45%, #1e293b);
+}
 
 @theme {
     --font-sans:
@@ -16,6 +78,15 @@
     --color-surface-bg: #eef2f6;
 }
 
+@theme inline {
+    --color-accent-500: var(--theme-accent-500);
+    --color-accent-600: var(--theme-accent-600);
+    --color-accent-700: var(--theme-accent-700);
+    --color-accent-soft: var(--theme-accent-soft);
+    --color-accent-border: var(--theme-accent-border);
+    --color-sidebar-sub: var(--theme-sidebar-sub);
+}
+
 @layer base {
     *,
     ::after,
@@ -25,9 +96,23 @@
         border-color: #e2e8f0;
     }
 
+    html.dark *,
+    html.dark ::after,
+    html.dark ::before,
+    html.dark ::backdrop,
+    html.dark ::file-selector-button {
+        border-color: #1e293b;
+    }
+
     body {
         background-color: #eef2f6;
         color: #0f172a;
+    }
+
+    html.dark body {
+        background-color: #090f1d;
+        color: #f1f5f9;
+        color-scheme: dark;
     }
 }
 

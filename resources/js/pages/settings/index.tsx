@@ -40,7 +40,7 @@ const SETTING_CARDS: SettingCard[] = [
     {
         key: 'settings.general',
         title: 'Perusahaan & Umum',
-        description: 'Profil perusahaan, alamat, kontak, serta header dan footer struk kasir.',
+        description: 'Profil perusahaan, logo, gudang default, stok minus, pembulatan, teks nota, dan tampilan.',
         href: '/settings/general',
         permission: 'settings.general.view',
         icon: Building2,
@@ -73,13 +73,13 @@ export default function SettingsIndex() {
                         <Link
                             key={card.key}
                             href={card.href}
-                            className="group rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition-colors hover:border-[#1D4ED8]/40 hover:bg-slate-50/40"
+                            className="group rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition-colors hover:border-accent-600/40 hover:bg-slate-50/40 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-accent-500/50 dark:hover:bg-slate-800/70"
                         >
-                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-[#1D4ED8]">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent-600">
                                 <Icon className="h-5 w-5" />
                             </div>
-                            <h2 className="mt-4 text-base font-semibold text-slate-900 group-hover:text-[#1D4ED8]">{card.title}</h2>
-                            <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{card.description}</p>
+                            <h2 className="mt-4 text-base font-semibold text-slate-900 group-hover:text-accent-600 dark:text-slate-100">{card.title}</h2>
+                            <p className="mt-1.5 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{card.description}</p>
                         </Link>
                     );
                 })}

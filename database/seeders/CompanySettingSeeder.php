@@ -34,6 +34,10 @@ class CompanySettingSeeder extends Seeder
             ['group' => 'general', 'key' => 'currency_symbol', 'value' => 'Rp', 'type' => 'string', 'description' => 'Simbol mata uang'],
             ['group' => 'inventory', 'key' => 'allow_negative_stock', 'value' => 'false', 'type' => 'boolean', 'description' => 'Izinkan stok minus secara global'],
             ['group' => 'pos', 'key' => 'pos_rounding_unit', 'value' => '0', 'type' => 'integer', 'description' => 'Satuan pembulatan total struk kasir'],
+            ['group' => 'pos', 'key' => 'pos_rounding_mode', 'value' => 'nearest', 'type' => 'string', 'description' => 'Arah pembulatan total struk kasir'],
+            ['group' => 'appearance', 'key' => 'theme_color', 'value' => 'blue', 'type' => 'string', 'description' => 'Tema warna antarmuka'],
+            ['group' => 'appearance', 'key' => 'theme_mode', 'value' => 'light', 'type' => 'string', 'description' => 'Mode tampilan terang atau gelap'],
+            ['group' => 'appearance', 'key' => 'background_path', 'value' => '', 'type' => 'string', 'description' => 'Gambar latar aplikasi utama dan login'],
             ['group' => 'sales', 'key' => 'max_sale_salesmen', 'value' => '4', 'type' => 'integer', 'description' => 'Maksimal sales dalam satu nota'],
             ['group' => 'loyalty', 'key' => 'point_enabled', 'value' => 'true', 'type' => 'boolean', 'description' => 'Aktifkan sistem point pelanggan'],
         ];

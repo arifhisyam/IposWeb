@@ -1,3 +1,5 @@
+import { type AppearanceSettings } from '@/lib/theme';
+
 export interface RoleSummary {
     id: number;
     code: string;
@@ -9,6 +11,23 @@ export interface WarehouseSummary {
     code: string;
     name: string;
     is_default?: boolean;
+}
+
+export interface CompanySummary {
+    name: string;
+    address: string | null;
+    phone: string | null;
+    logo_url: string | null;
+    receipt_header: string | null;
+    receipt_footer: string | null;
+}
+
+export interface GeneralSettingsSummary {
+    default_warehouse_id: number | null;
+    default_warehouse_name: string | null;
+    allow_negative_stock: boolean;
+    pos_rounding_unit: number;
+    pos_rounding_mode: 'nearest' | 'up' | 'down';
 }
 
 export interface User {
@@ -36,6 +55,9 @@ export interface FlashMessages {
 
 export interface SharedData {
     name: string;
+    company: CompanySummary;
+    generalSettings: GeneralSettingsSummary;
+    appearance: AppearanceSettings;
     auth: {
         user: User | null;
     };
