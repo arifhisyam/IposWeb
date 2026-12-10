@@ -2,7 +2,10 @@ import Field, { inputClass } from '@/components/Master/Field';
 import { AppLayout } from '@/layouts/app-layout';
 import { Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
+import DiscountPanel from './DiscountPanel';
 import ImagePanel, { type ItemImageData } from './ImagePanel';
+import PricePanel, { type PriceUnit } from './PricePanel';
+import { flattenPricing, toPricingState, type PriceLevel, type PriceMode, type PriceRow } from './pricing';
 import { ITEM_TYPES, type ItemType } from './types';
 import UnitTable, { emptyUnitRow, type UnitRow } from './UnitTable';
 
@@ -24,6 +27,9 @@ interface Item {
     is_for_purchase: boolean;
     notes: string | null;
     is_active: boolean;
+    price_mode: PriceMode;
+    prices: PriceRow[];
+    discount_chain: string | null;
     units: (Omit<UnitRow, 'barcode' | 'sku'> & { unit_id: number; barcode: string | null; sku: string | null })[];
     images: ItemImageData[];
 }
@@ -35,9 +41,10 @@ interface Props {
     categories: { id: number; name: string }[];
     suppliers: { id: number; name: string }[];
     maxImages: number;
+    priceLevels: PriceLevel[];
 }
 
-export default function Form({ item, locks, units, categories, suppliers, maxImages }: Props) {
+export default function Form({ item, locks, units, categories, suppliers, maxImages, priceLevels }: Props) {
     const editing = item !== null;
     const { data, setData, post, put, transform, processing, errors } = useForm({
         code: '',
@@ -56,6 +63,9 @@ export default function Form({ item, locks, units, categories, suppliers, maxIma
         is_for_purchase: item?.is_for_purchase ?? true,
         notes: item?.notes ?? '',
         is_active: item?.is_active ?? true,
+        price_mode: (item?.price_mode ?? 'single') as PriceMode,
+        pricing: toPricingState(item?.price_mode ?? 'single', item?.prices ?? []),
+        discount_chain: item?.discount_chain ?? '',
         units: item
             ? item.units.map(
                   (u): UnitRow => ({
@@ -71,11 +81,30 @@ export default function Form({ item, locks, units, categories, suppliers, maxIma
     const allErrors = errors as Partial<Record<string, string>>;
     const stockable = data.item_type === 'goods' || data.item_type === 'assembly';
 
+    // Satuan yang bisa diberi harga: baris satuan yang sudah dipilih, satuan dasar di urutan pertama.
+    const priceUnits: PriceUnit[] = [];
+    (stockable ? data.units : data.units.slice(0, 1)).forEach((u, i) => {
+        const id = Number(u.unit_id);
+        if (id > 0 && !priceUnits.some((p) => p.unit_id === id)) {
+            priceUnits.push({
+                unit_id: id,
+                code: units.find((x) => x.id === id)?.code ?? '?',
+                factor: i === 0 ? '1' : String(u.conversion_factor || 0),
+            });
+        }
+    });
+    const allLevels = priceLevels.map((l) => l.level);
+    const priceUnitIds = priceUnits.map((u) => u.unit_id);
+    const priceRows = flattenPricing(data.price_mode, data.pricing, priceUnitIds, allLevels);
+
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        transform(({ code, ...rest }) => ({
+        transform(({ code, pricing, ...rest }) => ({
             ...rest,
             ...(editing ? {} : { code }),
+            // Hanya baris milik mode aktif yang dikirim; server mengganti semua harga item.
+            prices: flattenPricing(rest.price_mode, pricing, priceUnitIds, allLevels),
+            discount_chain: rest.discount_chain.trim() === '' ? null : rest.discount_chain.trim(),
             assembly_mode: rest.item_type === 'assembly' ? rest.assembly_mode : null,
             uses_serial: rest.item_type === 'goods' && rest.uses_serial,
             base_unit_id: rest.units[0]?.unit_id,
@@ -226,6 +255,19 @@ export default function Form({ item, locks, units, categories, suppliers, maxIma
                             conversionLocked={locks.conversion}
                             savedUnitIds={item?.units.map((u) => u.unit_id) ?? []}
                             onChange={(rows) => setData('units', rows)}
+                        />
+
+                        <DiscountPanel value={data.discount_chain} error={errors.discount_chain} onChange={(value) => setData('discount_chain', value)} />
+
+                        <PricePanel
+                            mode={data.price_mode}
+                            state={data.pricing}
+                            units={priceUnits}
+                            levels={priceLevels}
+                            rows={priceRows}
+                            errors={allErrors}
+                            onModeChange={(mode) => setData('price_mode', mode)}
+                            onChange={(pricing) => setData('pricing', pricing)}
                         />
 
                         {data.item_type === 'goods' && (
