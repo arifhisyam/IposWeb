@@ -86,7 +86,7 @@ class AssemblyCompositionServiceTest extends TestCase
         $this->fail('Operasi seharusnya ditolak.');
     }
 
-    private function countOf(Item $assembly): int
+    private function componentCountOf(Item $assembly): int
     {
         return AssemblyComponent::where('assembly_item_id', $assembly->id)->count();
     }
@@ -130,7 +130,7 @@ class AssemblyCompositionServiceTest extends TestCase
         $errors = $this->errorsOf(fn () => $this->composition->sync($y, [$this->row($x, $this->pcs, 1)]));
 
         $this->assertStringContainsString('melingkar', $errors['components.0.component_item_id'][0]);
-        $this->assertSame(0, $this->countOf($y));
+        $this->assertSame(0, $this->componentCountOf($y));
     }
 
     public function test_indirect_cycle_is_rejected(): void
@@ -145,7 +145,7 @@ class AssemblyCompositionServiceTest extends TestCase
         $errors = $this->errorsOf(fn () => $this->composition->sync($z, [$this->row($x, $this->pcs, 1)]));
 
         $this->assertStringContainsString('melingkar', $errors['components.0.component_item_id'][0]);
-        $this->assertSame(0, $this->countOf($z));
+        $this->assertSame(0, $this->componentCountOf($z));
     }
 
     public function test_cycle_is_found_on_any_row_not_only_the_first(): void
@@ -176,7 +176,7 @@ class AssemblyCompositionServiceTest extends TestCase
         $this->composition->sync($z, [$this->row($a, $this->pcs, 2)]);
         $this->composition->sync($x, [$this->row($y, $this->pcs, 1), $this->row($z, $this->pcs, 1)]);
 
-        $this->assertSame(2, $this->countOf($x));
+        $this->assertSame(2, $this->componentCountOf($x));
     }
 
     public function test_service_and_non_inventory_cannot_be_components(): void
@@ -258,7 +258,7 @@ class AssemblyCompositionServiceTest extends TestCase
 
         // Daftar kosong untuk item biasa tidak apa-apa.
         $this->composition->sync($a, []);
-        $this->assertSame(0, $this->countOf($a));
+        $this->assertSame(0, $this->componentCountOf($a));
     }
 
     public function test_sync_replaces_rows_and_audits_only_real_changes(): void
@@ -309,11 +309,11 @@ class AssemblyCompositionServiceTest extends TestCase
 
         $x = $this->item('Paket X', 'assembly', ['components' => [$this->row($a, $this->pcs, 2)]]);
 
-        $this->assertSame(1, $this->countOf($x));
+        $this->assertSame(1, $this->componentCountOf($x));
 
         // Tanpa kunci "components" komposisi tidak disentuh.
         $this->items->update($x, ['name' => 'Paket X Baru']);
-        $this->assertSame(1, $this->countOf($x));
+        $this->assertSame(1, $this->componentCountOf($x));
 
         $this->items->update($x, ['components' => [$this->row($b, $this->dus, 1)]]);
 
@@ -328,7 +328,7 @@ class AssemblyCompositionServiceTest extends TestCase
 
         $this->items->update($x, ['item_type' => 'goods']);
 
-        $this->assertSame(0, $this->countOf($x));
+        $this->assertSame(0, $this->componentCountOf($x));
     }
 
     public function test_item_service_rejects_components_on_a_non_assembly_item(): void
