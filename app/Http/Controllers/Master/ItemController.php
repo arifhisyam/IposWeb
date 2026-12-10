@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ItemImageRequest;
 use App\Http\Requests\ItemRequest;
 use App\Models\Category;
+use App\Models\CustomerGroup;
 use App\Models\Item;
 use App\Models\ItemImage;
 use App\Models\ItemUnit;
@@ -13,9 +14,11 @@ use App\Models\Supplier;
 use App\Models\Unit;
 use App\Services\ItemImageService;
 use App\Services\ItemListService;
+use App\Services\ItemPriceService;
 use App\Services\ItemSearchService;
 use App\Services\ItemService;
 use App\Services\ItemUsageService;
+use App\Services\PriceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,6 +32,7 @@ class ItemController extends Controller
         private readonly ItemService $items,
         private readonly ItemImageService $images,
         private readonly ItemUsageService $usage,
+        private readonly ItemPriceService $prices,
     ) {}
 
     public function index(Request $request, ItemListService $list): Response
@@ -164,8 +168,10 @@ class ItemController extends Controller
                 ...$item->only([
                     'id', 'code', 'name', 'item_type', 'assembly_mode', 'category_id', 'base_unit_id',
                     'default_supplier_id', 'brand', 'rack_location', 'min_stock', 'max_stock', 'uses_serial',
-                    'allow_negative_stock', 'is_for_sale', 'is_for_purchase', 'notes', 'is_active',
+                    'allow_negative_stock', 'is_for_sale', 'is_for_purchase', 'notes', 'is_active', 'price_mode',
                 ]),
+                'prices' => $this->prices->formRows($item),
+                'discount_chain' => $this->prices->discountChainOf($item),
                 'units' => $item->itemUnits->map(fn (ItemUnit $u): array => $u->only([
                     'unit_id', 'conversion_factor', 'barcode', 'sku', 'is_default_purchase', 'is_default_sale',
                 ]))->values(),
@@ -184,6 +190,36 @@ class ItemController extends Controller
             'suppliers' => Supplier::query()->where('is_active', true)->orWhere('id', $item?->default_supplier_id)
                 ->orderBy('name')->get(['id', 'name']),
             'maxImages' => ItemImageService::MAX_IMAGES,
+            'priceLevels' => $this->priceLevels(),
         ]);
+    }
+
+    /**
+     * Label kolom level harga dari nama grup pelanggan aktif, mis. level 1 = "Umum".
+     *
+     * @return list<array{level: int, label: string, has_group: bool}>
+     */
+    private function priceLevels(): array
+    {
+        $groups = CustomerGroup::query()
+            ->where('is_active', true)
+            ->orderBy('price_level')
+            ->orderBy('name')
+            ->get(['name', 'price_level'])
+            ->groupBy('price_level');
+
+        $levels = [];
+
+        foreach (range(PriceService::LEVEL_MIN, PriceService::LEVEL_MAX) as $level) {
+            $names = $groups->get($level)?->pluck('name')->all() ?? [];
+
+            $levels[] = [
+                'level' => $level,
+                'label' => $names === [] ? "Level {$level}" : implode(' / ', $names),
+                'has_group' => $names !== [],
+            ];
+        }
+
+        return $levels;
     }
 }

@@ -3,8 +3,13 @@
 namespace App\Http\Requests;
 
 use App\Models\Item;
+use App\Services\ItemPriceService;
+use App\Services\PriceService;
+use App\Support\DiscountChain;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use InvalidArgumentException;
 
 class ItemRequest extends FormRequest
 {
@@ -46,7 +51,36 @@ class ItemRequest extends FormRequest
             'is_for_sale' => ['sometimes', 'boolean'],
             'is_for_purchase' => ['sometimes', 'boolean'],
             'notes' => ['nullable', 'string', 'max:2000'],
-        ] + self::unitRules();
+        ] + self::unitRules() + self::pricingRules();
+    }
+
+    /**
+     * Harga jual dan diskon bertingkat. Aturan per mode (satuan dasar, duplikat rentang) dicek di ItemPriceService.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function pricingRules(): array
+    {
+        return [
+            'price_mode' => ['sometimes', 'required', Rule::in(Item::PRICE_MODES)],
+            'prices' => ['sometimes', 'array', 'max:'.ItemPriceService::MAX_ROWS],
+            'prices.*.unit_id' => ['required', 'integer', 'exists:units,id'],
+            'prices.*.price_level' => ['nullable', 'integer', 'min:'.PriceService::LEVEL_MIN, 'max:'.PriceService::LEVEL_MAX],
+            'prices.*.min_qty' => ['nullable', 'numeric', 'gt:0', 'max:999999999999'],
+            'prices.*.sale_price' => ['required', 'numeric', 'min:0', 'max:9999999999999999', 'decimal:0,2'],
+            'discount_chain' => [
+                'nullable',
+                'string',
+                'max:50',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    try {
+                        DiscountChain::parse((string) $value);
+                    } catch (InvalidArgumentException $e) {
+                        $fail($e->getMessage());
+                    }
+                },
+            ],
+        ];
     }
 
     /**
@@ -95,6 +129,8 @@ class ItemRequest extends FormRequest
             'units.*.conversion_factor.gt' => 'Faktor konversi harus lebih dari 0.',
             'units.*.barcode.regex' => 'Barcode hanya boleh huruf, angka, titik, garis bawah, strip, atau garis miring.',
             'units.*.barcode.distinct' => 'Barcode yang sama dipakai dua satuan pada item ini.',
+            'prices.*.min_qty.gt' => 'Qty minimum harus lebih dari 0.',
+            'prices.*.sale_price.decimal' => 'Harga jual maksimal 2 desimal.',
         ];
     }
 
@@ -119,6 +155,13 @@ class ItemRequest extends FormRequest
             'units.*.conversion_factor' => 'faktor konversi',
             'units.*.barcode' => 'barcode',
             'units.*.sku' => 'SKU',
+            'price_mode' => 'mode harga',
+            'prices' => 'harga jual',
+            'prices.*.unit_id' => 'satuan harga',
+            'prices.*.price_level' => 'level harga',
+            'prices.*.min_qty' => 'qty minimum',
+            'prices.*.sale_price' => 'harga jual',
+            'discount_chain' => 'diskon bertingkat',
         ];
     }
 }

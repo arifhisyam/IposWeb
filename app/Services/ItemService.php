@@ -28,6 +28,7 @@ class ItemService
         'allow_negative_stock' => false,
         'is_for_sale' => true,
         'is_for_purchase' => true,
+        'price_mode' => Item::PRICE_SINGLE,
         'notes' => null,
         'is_active' => true,
     ];
@@ -39,21 +40,24 @@ class ItemService
         private readonly ItemUsageService $usage,
         private readonly ItemUnitService $units,
         private readonly ItemImageService $images,
+        private readonly ItemPriceService $prices,
     ) {}
 
     /**
      * Kunci "units" berisi baris satuan dan konversi (lihat ItemUnitService).
+     * Kunci "prices" dan "discount_chain" berisi harga jual dan diskon bertingkat (lihat ItemPriceService).
      *
      * @param  array<string, mixed>  $data
      */
     public function create(array $data, ?User $actor = null): Item
     {
         $units = $this->unitRows($data);
+        $pricing = $this->pricingInput($data);
         $data = $this->normalize(array_merge(self::DEFAULTS, $data));
         $manual = filled($data['code'] ?? null);
 
         return $this->retry->withRetry(
-            fn (): Item => DB::transaction(function () use ($data, $units, $actor, $manual): Item {
+            fn (): Item => DB::transaction(function () use ($data, $units, $pricing, $actor, $manual): Item {
                 $data['code'] = $manual
                     ? strtoupper((string) $data['code'])
                     : $this->codes->next($data['item_type']);
@@ -73,6 +77,8 @@ class ItemService
                     $this->units->sync($item, $units, $actor);
                 }
 
+                $this->applyPricing($item, $pricing, $actor);
+
                 $item->refresh();
                 $this->audit->created($item, $actor);
 
@@ -88,8 +94,9 @@ class ItemService
     public function update(Item $item, array $data, ?User $actor = null): Item
     {
         $units = $this->unitRows($data);
+        $pricing = $this->pricingInput($data);
 
-        return DB::transaction(function () use ($item, $data, $units, $actor): Item {
+        return DB::transaction(function () use ($item, $data, $units, $pricing, $actor): Item {
             $locked = Item::query()->lockForUpdate()->findOrFail($item->id);
             $old = $this->audit->snapshot($locked);
 
@@ -111,6 +118,8 @@ class ItemService
             if ($units !== null) {
                 $this->units->sync($locked, $units, $actor);
             }
+
+            $this->applyPricing($locked, $pricing, $actor);
 
             $this->audit->updated($locked, $old, $actor);
 
@@ -184,6 +193,35 @@ class ItemService
     }
 
     /**
+     * @param  array<string, mixed>  $data
+     * @return array{prices: list<array<string, mixed>>|null, has_discount: bool, discount_chain: string|null}
+     */
+    private function pricingInput(array $data): array
+    {
+        return [
+            'prices' => isset($data['prices']) && is_array($data['prices']) ? array_values($data['prices']) : null,
+            'has_discount' => array_key_exists('discount_chain', $data),
+            'discount_chain' => isset($data['discount_chain']) ? (string) $data['discount_chain'] : null,
+        ];
+    }
+
+    /**
+     * Harga dan diskon hanya disentuh bila kuncinya dikirim.
+     *
+     * @param  array{prices: list<array<string, mixed>>|null, has_discount: bool, discount_chain: string|null}  $pricing
+     */
+    private function applyPricing(Item $item, array $pricing, ?User $actor): void
+    {
+        if ($pricing['prices'] !== null) {
+            $this->prices->sync($item, (string) $item->price_mode, $pricing['prices'], $actor);
+        }
+
+        if ($pricing['has_discount']) {
+            $this->prices->syncDiscount($item, $pricing['discount_chain'], $actor);
+        }
+    }
+
+    /**
      * Terapkan aturan per tipe item dan rapikan nilainya.
      *
      * @param  array<string, mixed>  $data
@@ -233,6 +271,12 @@ class ItemService
             throw ValidationException::withMessages([
                 'max_stock' => 'Stok maksimum tidak boleh lebih kecil dari stok minimum.',
             ]);
+        }
+
+        $data['price_mode'] = filled($data['price_mode'] ?? null) ? (string) $data['price_mode'] : Item::PRICE_SINGLE;
+
+        if (! in_array($data['price_mode'], Item::PRICE_MODES, true)) {
+            throw ValidationException::withMessages(['price_mode' => 'Mode harga tidak valid.']);
         }
 
         foreach (['uses_serial', 'allow_negative_stock', 'is_for_sale', 'is_for_purchase', 'is_active'] as $flag) {

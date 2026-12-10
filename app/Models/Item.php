@@ -25,6 +25,21 @@ class Item extends Model
 
     public const ASSEMBLY_MODES = ['stock', 'on_sale'];
 
+    public const PRICE_SINGLE = 'single';
+
+    public const PRICE_QTY_TIER = 'qty_tier';
+
+    public const PRICE_CUSTOMER_LEVEL = 'customer_level';
+
+    public const PRICE_UNIT = 'unit';
+
+    public const PRICE_MODES = [
+        self::PRICE_SINGLE,
+        self::PRICE_QTY_TIER,
+        self::PRICE_CUSTOMER_LEVEL,
+        self::PRICE_UNIT,
+    ];
+
     protected $fillable = [
         'code',
         'name',

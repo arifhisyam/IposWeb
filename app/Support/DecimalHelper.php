@@ -39,4 +39,23 @@ class DecimalHelper
 
         return bccomp($normLeft, $normRight, $scale) >= 0 ? $normLeft : $normRight;
     }
+
+    /**
+     * Bulatkan setengah menjauhi nol (0,5 ke atas) ke skala tertentu tanpa float.
+     */
+    public static function round(string|int|null $value, int $scale = 2): string
+    {
+        $exact = self::normalize($value, $scale + 10);
+        $offset = $scale === 0 ? '0.5' : '0.'.str_repeat('0', $scale).'5';
+
+        $shifted = bccomp($exact, '0', $scale + 10) < 0
+            ? bcsub($exact, $offset, $scale + 10)
+            : bcadd($exact, $offset, $scale + 10);
+
+        // bcadd memotong ke arah nol, jadi hasilnya sudah terbulatkan.
+        $rounded = bcadd($shifted, '0', $scale);
+
+        // Hindari "-0" atau "-0.00".
+        return bccomp($rounded, '0', $scale) === 0 ? bcadd('0', '0', $scale) : $rounded;
+    }
 }
