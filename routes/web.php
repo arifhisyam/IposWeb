@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Master\CustomerController;
 use App\Http\Controllers\Master\CustomerGroupController;
+use App\Http\Controllers\Master\ItemBulkPriceController;
 use App\Http\Controllers\Master\ItemController;
 use App\Http\Controllers\Master\SalesmanController;
 use App\Http\Controllers\Master\SupplierController;
@@ -61,6 +62,14 @@ Route::middleware(['auth', 'active'])->group(function () use ($modulePermission)
         Route::post('items', [ItemController::class, 'store'])
             ->middleware('permission:master-data.items.create')
             ->name('items.store');
+        Route::middleware('permission:master-data.items.bulk-price')->group(function () {
+            Route::get('items/bulk-price', [ItemBulkPriceController::class, 'show'])
+                ->name('items.bulk-price');
+            Route::get('items/bulk-price/preview', [ItemBulkPriceController::class, 'preview'])
+                ->name('items.bulk-price.preview');
+            Route::post('items/bulk-price', [ItemBulkPriceController::class, 'apply'])
+                ->name('items.bulk-price.apply');
+        });
         Route::post('items/bulk-deactivate', [ItemController::class, 'bulkDeactivate'])
             ->middleware('permission:master-data.items.edit')
             ->name('items.bulk-deactivate');

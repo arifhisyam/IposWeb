@@ -45,6 +45,12 @@ export const MAIN_MENUS: MainMenuItem[] = [
         icon: Database,
         children: [
             { key: 'master-data.items', label: 'Item', href: '/master-data/items', permission: 'master-data.items.view' },
+            {
+                key: 'master-data.items.bulk-price',
+                label: 'Ubah Harga Massal',
+                href: '/master-data/items/bulk-price',
+                permission: 'master-data.items.bulk-price',
+            },
             { key: 'master-data.suppliers', label: 'Supplier', href: '/master-data/suppliers', permission: 'master-data.suppliers.view' },
             {
                 key: 'master-data.customers',

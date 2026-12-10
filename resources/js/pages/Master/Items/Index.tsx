@@ -78,10 +78,22 @@ export default function Index({ items, filters, categories, total }: Props) {
             activeMenu="master-data"
             activeSubmenu="master-data.items"
             actions={
-                can('master-data.items.create') ? (
-                    <Link href={route('master-data.items.create')} className="rounded-md bg-blue-700 px-4 py-2 text-sm text-white">
-                        + Item baru
-                    </Link>
+                can('master-data.items.create') || can('master-data.items.bulk-price') ? (
+                    <div className="flex gap-2">
+                        {can('master-data.items.bulk-price') && (
+                            <Link
+                                href={route('master-data.items.bulk-price')}
+                                className="rounded-md border border-blue-700 bg-white px-4 py-2 text-sm text-blue-700"
+                            >
+                                Ubah harga massal
+                            </Link>
+                        )}
+                        {can('master-data.items.create') && (
+                            <Link href={route('master-data.items.create')} className="rounded-md bg-blue-700 px-4 py-2 text-sm text-white">
+                                + Item baru
+                            </Link>
+                        )}
+                    </div>
                 ) : undefined
             }
         >

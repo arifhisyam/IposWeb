@@ -42,7 +42,7 @@ interface RolesPageProps {
     actorMaxDiscount: string;
 }
 
-const ACTION_ORDER = ['view', 'create', 'edit', 'cancel', 'print', 'export'] as const;
+const ACTION_ORDER = ['view', 'create', 'edit', 'cancel', 'print', 'export', 'bulk-price'] as const;
 
 export default function RolesIndex({
     roles,

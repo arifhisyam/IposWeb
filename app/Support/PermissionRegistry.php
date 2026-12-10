@@ -13,6 +13,7 @@ class PermissionRegistry
         'cancel' => 'Batal',
         'print' => 'Cetak',
         'export' => 'Ekspor',
+        'bulk-price' => 'Ubah Harga Massal',
     ];
 
     public const SPECIAL_VIEW_COST = 'special.view_cost';
@@ -52,7 +53,7 @@ class PermissionRegistry
                 'group_label' => 'Master Data',
                 'label' => 'Item',
                 'route_name' => 'master-data.items',
-                'actions' => ['view', 'create', 'edit', 'export'],
+                'actions' => ['view', 'create', 'edit', 'export', 'bulk-price'],
             ],
             [
                 'key' => 'master-data.suppliers',
