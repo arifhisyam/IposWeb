@@ -12,6 +12,7 @@ use App\Models\ItemImage;
 use App\Models\ItemUnit;
 use App\Models\Supplier;
 use App\Models\Unit;
+use App\Services\AssemblyCompositionService;
 use App\Services\ItemImageService;
 use App\Services\ItemListService;
 use App\Services\ItemPriceService;
@@ -33,6 +34,7 @@ class ItemController extends Controller
         private readonly ItemImageService $images,
         private readonly ItemUsageService $usage,
         private readonly ItemPriceService $prices,
+        private readonly AssemblyCompositionService $composition,
     ) {}
 
     public function index(Request $request, ItemListService $list): Response
@@ -172,6 +174,7 @@ class ItemController extends Controller
                 ]),
                 'prices' => $this->prices->formRows($item),
                 'discount_chain' => $this->prices->discountChainOf($item),
+                'components' => $this->composition->formRows($item),
                 'units' => $item->itemUnits->map(fn (ItemUnit $u): array => $u->only([
                     'unit_id', 'conversion_factor', 'barcode', 'sku', 'is_default_purchase', 'is_default_sale',
                 ]))->values(),

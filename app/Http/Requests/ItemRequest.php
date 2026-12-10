@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Item;
+use App\Services\AssemblyCompositionService;
 use App\Services\ItemPriceService;
 use App\Services\PriceService;
 use App\Support\DiscountChain;
@@ -51,7 +52,7 @@ class ItemRequest extends FormRequest
             'is_for_sale' => ['sometimes', 'boolean'],
             'is_for_purchase' => ['sometimes', 'boolean'],
             'notes' => ['nullable', 'string', 'max:2000'],
-        ] + self::unitRules() + self::pricingRules();
+        ] + self::unitRules() + self::pricingRules() + self::componentRules();
     }
 
     /**
@@ -103,6 +104,22 @@ class ItemRequest extends FormRequest
     }
 
     /**
+     * Komposisi item rakitan. Aturan yang butuh data (tipe item, satuan milik komponen, komposisi melingkar,
+     * qty bulat untuk komponen ber-serial) dicek di AssemblyCompositionService.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function componentRules(): array
+    {
+        return [
+            'components' => ['sometimes', 'array', 'max:'.AssemblyCompositionService::MAX_ROWS],
+            'components.*.component_item_id' => ['required', 'integer', 'exists:items,id', 'distinct'],
+            'components.*.unit_id' => ['required', 'integer', 'exists:units,id'],
+            'components.*.qty' => ['required', 'numeric', 'gt:0', 'max:999999999999', 'decimal:0,4'],
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -131,6 +148,9 @@ class ItemRequest extends FormRequest
             'units.*.barcode.distinct' => 'Barcode yang sama dipakai dua satuan pada item ini.',
             'prices.*.min_qty.gt' => 'Qty minimum harus lebih dari 0.',
             'prices.*.sale_price.decimal' => 'Harga jual maksimal 2 desimal.',
+            'components.*.component_item_id.distinct' => 'Komponen tidak boleh dipakai dua kali pada rakitan yang sama.',
+            'components.*.qty.gt' => 'Qty komponen harus lebih dari 0.',
+            'components.*.qty.decimal' => 'Qty komponen maksimal 4 desimal.',
         ];
     }
 
@@ -162,6 +182,10 @@ class ItemRequest extends FormRequest
             'prices.*.min_qty' => 'qty minimum',
             'prices.*.sale_price' => 'harga jual',
             'discount_chain' => 'diskon bertingkat',
+            'components' => 'komponen',
+            'components.*.component_item_id' => 'item komponen',
+            'components.*.unit_id' => 'satuan komponen',
+            'components.*.qty' => 'qty komponen',
         ];
     }
 }

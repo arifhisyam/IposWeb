@@ -41,11 +41,13 @@ class ItemService
         private readonly ItemUnitService $units,
         private readonly ItemImageService $images,
         private readonly ItemPriceService $prices,
+        private readonly AssemblyCompositionService $composition,
     ) {}
 
     /**
      * Kunci "units" berisi baris satuan dan konversi (lihat ItemUnitService).
      * Kunci "prices" dan "discount_chain" berisi harga jual dan diskon bertingkat (lihat ItemPriceService).
+     * Kunci "components" berisi komposisi item rakitan (lihat AssemblyCompositionService).
      *
      * @param  array<string, mixed>  $data
      */
@@ -53,11 +55,12 @@ class ItemService
     {
         $units = $this->unitRows($data);
         $pricing = $this->pricingInput($data);
+        $components = $this->componentRows($data);
         $data = $this->normalize(array_merge(self::DEFAULTS, $data));
         $manual = filled($data['code'] ?? null);
 
         return $this->retry->withRetry(
-            fn (): Item => DB::transaction(function () use ($data, $units, $pricing, $actor, $manual): Item {
+            fn (): Item => DB::transaction(function () use ($data, $units, $pricing, $components, $actor, $manual): Item {
                 $data['code'] = $manual
                     ? strtoupper((string) $data['code'])
                     : $this->codes->next($data['item_type']);
@@ -78,6 +81,7 @@ class ItemService
                 }
 
                 $this->applyPricing($item, $pricing, $actor);
+                $this->applyComponents($item, $components, false, $actor);
 
                 $item->refresh();
                 $this->audit->created($item, $actor);
@@ -95,10 +99,12 @@ class ItemService
     {
         $units = $this->unitRows($data);
         $pricing = $this->pricingInput($data);
+        $components = $this->componentRows($data);
 
-        return DB::transaction(function () use ($item, $data, $units, $pricing, $actor): Item {
+        return DB::transaction(function () use ($item, $data, $units, $pricing, $components, $actor): Item {
             $locked = Item::query()->lockForUpdate()->findOrFail($item->id);
             $old = $this->audit->snapshot($locked);
+            $wasAssembly = $locked->item_type === Item::TYPE_ASSEMBLY;
 
             $current = Arr::only($locked->attributesToArray(), (new Item)->getFillable());
             $payload = $this->normalize(array_merge($current, Arr::except($data, ['code'])));
@@ -120,6 +126,7 @@ class ItemService
             }
 
             $this->applyPricing($locked, $pricing, $actor);
+            $this->applyComponents($locked, $components, $wasAssembly, $actor);
 
             $this->audit->updated($locked, $old, $actor);
 
@@ -190,6 +197,33 @@ class ItemService
     private function unitRows(array $data): ?array
     {
         return isset($data['units']) && is_array($data['units']) ? array_values($data['units']) : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return list<array<string, mixed>>|null null bila komposisi tidak dikirim
+     */
+    private function componentRows(array $data): ?array
+    {
+        return isset($data['components']) && is_array($data['components']) ? array_values($data['components']) : null;
+    }
+
+    /**
+     * Komposisi hanya disentuh bila dikirim. Bila item berhenti menjadi rakitan, komposisinya dikosongkan.
+     *
+     * @param  list<array<string, mixed>>|null  $rows
+     */
+    private function applyComponents(Item $item, ?array $rows, bool $wasAssembly, ?User $actor): void
+    {
+        if ($rows !== null) {
+            $this->composition->sync($item, $rows, $actor);
+
+            return;
+        }
+
+        if ($wasAssembly && $item->item_type !== Item::TYPE_ASSEMBLY) {
+            $this->composition->sync($item, [], $actor);
+        }
     }
 
     /**
