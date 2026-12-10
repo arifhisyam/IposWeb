@@ -26,16 +26,6 @@ class ModulePageController extends Controller
         );
     }
 
-    public function items(): Response
-    {
-        return $this->renderModule(
-            title: 'Item',
-            subtitle: 'Master barang, jasa, rakitan, non inventory, multi satuan, harga, dan serial.',
-            activeMenu: 'master-data',
-            activeSubmenu: 'master-data.items',
-        );
-    }
-
     public function suppliers(): Response
     {
         return $this->renderModule(

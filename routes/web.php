@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Master\CustomerController;
 use App\Http\Controllers\Master\CustomerGroupController;
+use App\Http\Controllers\Master\ItemController;
 use App\Http\Controllers\Master\SalesmanController;
 use App\Http\Controllers\Master\SupplierController;
 use App\Http\Controllers\MasterData\ReferenceController;
@@ -32,9 +33,60 @@ Route::middleware(['auth', 'active'])->group(function () use ($modulePermission)
         Route::get('/', [ModulePageController::class, 'masterData'])
             ->middleware($modulePermission('master-data'))
             ->name('index');
-        Route::get('items', [ModulePageController::class, 'items'])
+        Route::get('items', [ItemController::class, 'index'])
             ->middleware('permission:master-data.items.view')
             ->name('items');
+        // Dipakai juga layar transaksi, jadi pembuat transaksi boleh mencari tanpa akses master item.
+        Route::get('items/search', [ItemController::class, 'search'])
+            ->middleware('permission:'.implode('|', [
+                'master-data.items.view',
+                'pos.view',
+                'sales.orders.create',
+                'sales.invoices.create',
+                'sales.returns.create',
+                'purchases.orders.create',
+                'purchases.invoices.create',
+                'purchases.returns.create',
+                'inventory.opening.create',
+                'inventory.in.create',
+                'inventory.out.create',
+                'inventory.opname.create',
+                'inventory.transfer.create',
+                'inventory.assembly.create',
+            ]))
+            ->name('items.search');
+        Route::get('items/create', [ItemController::class, 'create'])
+            ->middleware('permission:master-data.items.create')
+            ->name('items.create');
+        Route::post('items', [ItemController::class, 'store'])
+            ->middleware('permission:master-data.items.create')
+            ->name('items.store');
+        Route::post('items/bulk-deactivate', [ItemController::class, 'bulkDeactivate'])
+            ->middleware('permission:master-data.items.edit')
+            ->name('items.bulk-deactivate');
+        Route::middleware('permission:master-data.items.edit')->group(function () {
+            Route::get('items/{item}/edit', [ItemController::class, 'edit'])
+                ->whereNumber('item')
+                ->name('items.edit');
+            Route::put('items/{item}', [ItemController::class, 'update'])
+                ->whereNumber('item')
+                ->name('items.update');
+            Route::delete('items/{item}', [ItemController::class, 'destroy'])
+                ->whereNumber('item')
+                ->name('items.destroy');
+            Route::post('items/{item}/images', [ItemController::class, 'storeImage'])
+                ->whereNumber('item')
+                ->name('items.images.store');
+            // scopeBindings: gambar milik item lain menghasilkan 404.
+            Route::patch('items/{item}/images/{image}/primary', [ItemController::class, 'primaryImage'])
+                ->whereNumber(['item', 'image'])
+                ->scopeBindings()
+                ->name('items.images.primary');
+            Route::delete('items/{item}/images/{image}', [ItemController::class, 'destroyImage'])
+                ->whereNumber(['item', 'image'])
+                ->scopeBindings()
+                ->name('items.images.destroy');
+        });
         Route::get('suppliers', [SupplierController::class, 'index'])
             ->middleware('permission:master-data.suppliers.view')
             ->name('suppliers');

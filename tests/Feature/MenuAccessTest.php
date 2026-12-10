@@ -103,9 +103,12 @@ class MenuAccessTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('settings/number-formats/index'));
 
+        $this->get('/master-data/items')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Master/Items/Index', false));
+
         $placeholderRoutes = [
             ['/master-data', 'master-data', null],
-            ['/master-data/items', 'master-data', 'master-data.items'],
             ['/purchases', 'purchases', null],
             ['/purchases/orders', 'purchases', 'purchases.orders'],
             ['/purchases/invoices', 'purchases', 'purchases.invoices'],

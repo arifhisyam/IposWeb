@@ -243,6 +243,11 @@ class ItemUnitServiceTest extends TestCase
             'units' => [['unit_id' => $this->pcs->id, 'conversion_factor' => 1, 'barcode' => '8991234567890']],
         ]), $this->actor);
 
+        // Lepas barcode dari item pertama.
+        $this->items->update($first, $this->payload([
+            'units' => [['unit_id' => $this->pcs->id, 'conversion_factor' => 1, 'barcode' => null]],
+        ]), $this->actor);
+
         $second = $this->items->create($this->payload([
             'name' => 'Item Lain',
             'units' => [['unit_id' => $this->pcs->id, 'conversion_factor' => 1, 'barcode' => '8991234567890']],
