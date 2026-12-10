@@ -7,6 +7,7 @@ use App\Models\Bank;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\CustomerGroup;
+use App\Models\Item;
 use App\Models\Salesman;
 use App\Models\Supplier;
 use App\Models\Unit;
@@ -33,6 +34,7 @@ class MasterAuditService
         CustomerGroup::class => ['customer_group', 'grup pelanggan'],
         Customer::class => ['customer', 'pelanggan'],
         Salesman::class => ['salesman', 'sales'],
+        Item::class => ['item', 'item'],
     ];
 
     public function __construct(

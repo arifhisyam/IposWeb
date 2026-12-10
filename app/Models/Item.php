@@ -8,6 +8,23 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Item extends Model
 {
+    public const TYPE_GOODS = 'goods';
+
+    public const TYPE_SERVICE = 'service';
+
+    public const TYPE_ASSEMBLY = 'assembly';
+
+    public const TYPE_NON_INVENTORY = 'non_inventory';
+
+    public const TYPES = [
+        self::TYPE_GOODS,
+        self::TYPE_SERVICE,
+        self::TYPE_ASSEMBLY,
+        self::TYPE_NON_INVENTORY,
+    ];
+
+    public const ASSEMBLY_MODES = ['stock', 'on_sale'];
+
     protected $fillable = [
         'code',
         'name',
@@ -47,6 +64,14 @@ class Item extends Model
             'is_for_purchase' => 'boolean',
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Barang dan rakitan punya stok. Jasa dan non inventory tidak.
+     */
+    public function isStockable(): bool
+    {
+        return in_array($this->item_type, [self::TYPE_GOODS, self::TYPE_ASSEMBLY], true);
     }
 
     public function category(): BelongsTo
