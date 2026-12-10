@@ -18,11 +18,12 @@ class Customer extends Model
         'city',
         'term_days',
         'credit_limit',
-        'point_balance',
         'receivable_account_id',
         'notes',
         'is_active',
     ];
+
+    protected $appends = ['is_general'];
 
     protected function casts(): array
     {
@@ -34,9 +35,19 @@ class Customer extends Model
         ];
     }
 
+    public function getIsGeneralAttribute(): bool
+    {
+        return $this->code === 'UMUM';
+    }
+
     public function customerGroup(): BelongsTo
     {
         return $this->belongsTo(CustomerGroup::class);
+    }
+
+    public function group(): BelongsTo
+    {
+        return $this->customerGroup();
     }
 
     public function receivableAccount(): BelongsTo

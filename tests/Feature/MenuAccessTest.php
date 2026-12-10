@@ -106,10 +106,6 @@ class MenuAccessTest extends TestCase
         $placeholderRoutes = [
             ['/master-data', 'master-data', null],
             ['/master-data/items', 'master-data', 'master-data.items'],
-            ['/master-data/suppliers', 'master-data', 'master-data.suppliers'],
-            ['/master-data/customers', 'master-data', 'master-data.customers'],
-            ['/master-data/salesmen', 'master-data', 'master-data.salesmen'],
-            ['/master-data/references', 'master-data', 'master-data.references'],
             ['/purchases', 'purchases', null],
             ['/purchases/orders', 'purchases', 'purchases.orders'],
             ['/purchases/invoices', 'purchases', 'purchases.invoices'],

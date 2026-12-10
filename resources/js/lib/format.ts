@@ -93,3 +93,5 @@ export function formatDateTime(value: string | Date | null | undefined): string 
 
     return `${dateStr} ${timeStr}`;
 }
+
+export const rupiah = formatCurrency;

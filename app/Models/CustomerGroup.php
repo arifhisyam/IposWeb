@@ -16,6 +16,8 @@ class CustomerGroup extends Model
         'is_active',
     ];
 
+    protected $appends = ['is_system'];
+
     protected function casts(): array
     {
         return [
@@ -23,6 +25,11 @@ class CustomerGroup extends Model
             'discount_percent' => 'decimal:4',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function getIsSystemAttribute(): bool
+    {
+        return $this->code === 'UMUM';
     }
 
     public function customers(): HasMany

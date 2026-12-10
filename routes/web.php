@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Master\CustomerController;
+use App\Http\Controllers\Master\CustomerGroupController;
+use App\Http\Controllers\Master\SalesmanController;
+use App\Http\Controllers\Master\SupplierController;
+use App\Http\Controllers\MasterData\ReferenceController;
 use App\Http\Controllers\ModulePageController;
 use App\Http\Controllers\Settings\AuditLogController;
 use App\Http\Controllers\Settings\GeneralSettingController;
@@ -30,18 +35,127 @@ Route::middleware(['auth', 'active'])->group(function () use ($modulePermission)
         Route::get('items', [ModulePageController::class, 'items'])
             ->middleware('permission:master-data.items.view')
             ->name('items');
-        Route::get('suppliers', [ModulePageController::class, 'suppliers'])
+        Route::get('suppliers', [SupplierController::class, 'index'])
             ->middleware('permission:master-data.suppliers.view')
             ->name('suppliers');
-        Route::get('customers', [ModulePageController::class, 'customers'])
+        Route::get('suppliers/create', [SupplierController::class, 'create'])
+            ->middleware('permission:master-data.suppliers.create')
+            ->name('suppliers.create');
+        Route::post('suppliers', [SupplierController::class, 'store'])
+            ->middleware('permission:master-data.suppliers.create')
+            ->name('suppliers.store');
+        Route::get('suppliers/print', [SupplierController::class, 'print'])
+            ->middleware('permission:master-data.suppliers.view')
+            ->name('suppliers.print');
+        Route::get('suppliers/import-template', [SupplierController::class, 'importTemplate'])
+            ->middleware('permission:master-data.suppliers.create')
+            ->name('suppliers.import-template');
+        Route::post('suppliers/import', [SupplierController::class, 'import'])
+            ->middleware('permission:master-data.suppliers.create')
+            ->name('suppliers.import');
+        Route::post('suppliers/bulk-deactivate', [SupplierController::class, 'bulkDeactivate'])
+            ->middleware('permission:master-data.suppliers.edit')
+            ->name('suppliers.bulk-deactivate');
+        Route::get('suppliers/{supplier}/edit', [SupplierController::class, 'edit'])
+            ->whereNumber('supplier')
+            ->middleware('permission:master-data.suppliers.edit')
+            ->name('suppliers.edit');
+        Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])
+            ->whereNumber('supplier')
+            ->middleware('permission:master-data.suppliers.edit')
+            ->name('suppliers.update');
+        Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])
+            ->whereNumber('supplier')
+            ->middleware('permission:master-data.suppliers.edit')
+            ->name('suppliers.destroy');
+
+        Route::get('customer-groups', [CustomerGroupController::class, 'index'])
+            ->middleware('permission:master-data.customers.view')
+            ->name('customer-groups.index');
+        Route::post('customer-groups', [CustomerGroupController::class, 'store'])
+            ->middleware('permission:master-data.customers.create')
+            ->name('customer-groups.store');
+        Route::put('customer-groups/{customerGroup}', [CustomerGroupController::class, 'update'])
+            ->whereNumber('customerGroup')
+            ->middleware('permission:master-data.customers.edit')
+            ->name('customer-groups.update');
+        Route::delete('customer-groups/{customerGroup}', [CustomerGroupController::class, 'destroy'])
+            ->whereNumber('customerGroup')
+            ->middleware('permission:master-data.customers.edit')
+            ->name('customer-groups.destroy');
+
+        Route::get('customers', [CustomerController::class, 'index'])
             ->middleware('permission:master-data.customers.view')
             ->name('customers');
-        Route::get('salesmen', [ModulePageController::class, 'salesmen'])
+        Route::get('customers/create', [CustomerController::class, 'create'])
+            ->middleware('permission:master-data.customers.create')
+            ->name('customers.create');
+        Route::post('customers', [CustomerController::class, 'store'])
+            ->middleware('permission:master-data.customers.create')
+            ->name('customers.store');
+        Route::get('customers/print', [CustomerController::class, 'print'])
+            ->middleware('permission:master-data.customers.view')
+            ->name('customers.print');
+        Route::get('customers/import-template', [CustomerController::class, 'importTemplate'])
+            ->middleware('permission:master-data.customers.create')
+            ->name('customers.import-template');
+        Route::post('customers/import', [CustomerController::class, 'import'])
+            ->middleware('permission:master-data.customers.create')
+            ->name('customers.import');
+        Route::post('customers/bulk-deactivate', [CustomerController::class, 'bulkDeactivate'])
+            ->middleware('permission:master-data.customers.edit')
+            ->name('customers.bulk-deactivate');
+        Route::post('customers/bulk-group', [CustomerController::class, 'bulkGroup'])
+            ->middleware('permission:master-data.customers.edit')
+            ->name('customers.bulk-group');
+        Route::get('customers/{customer}/edit', [CustomerController::class, 'edit'])
+            ->whereNumber('customer')
+            ->middleware('permission:master-data.customers.edit')
+            ->name('customers.edit');
+        Route::put('customers/{customer}', [CustomerController::class, 'update'])
+            ->whereNumber('customer')
+            ->middleware('permission:master-data.customers.edit')
+            ->name('customers.update');
+        Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])
+            ->whereNumber('customer')
+            ->middleware('permission:master-data.customers.edit')
+            ->name('customers.destroy');
+
+        Route::get('salesmen', [SalesmanController::class, 'index'])
             ->middleware('permission:master-data.salesmen.view')
             ->name('salesmen');
-        Route::get('references', [ModulePageController::class, 'references'])
+        Route::post('salesmen', [SalesmanController::class, 'store'])
+            ->middleware('permission:master-data.salesmen.create')
+            ->name('salesmen.store');
+        Route::post('salesmen/bulk-deactivate', [SalesmanController::class, 'bulkDeactivate'])
+            ->middleware('permission:master-data.salesmen.edit')
+            ->name('salesmen.bulk-deactivate');
+        Route::put('salesmen/{salesman}', [SalesmanController::class, 'update'])
+            ->whereNumber('salesman')
+            ->middleware('permission:master-data.salesmen.edit')
+            ->name('salesmen.update');
+        Route::delete('salesmen/{salesman}', [SalesmanController::class, 'destroy'])
+            ->whereNumber('salesman')
+            ->middleware('permission:master-data.salesmen.edit')
+            ->name('salesmen.destroy');
+        Route::get('references', [ReferenceController::class, 'index'])
             ->middleware('permission:master-data.references.view')
             ->name('references');
+        Route::post('references/{type}', [ReferenceController::class, 'store'])
+            ->middleware('permission:master-data.references.create')
+            ->name('references.store');
+        Route::put('references/{type}/{id}', [ReferenceController::class, 'update'])
+            ->whereNumber('id')
+            ->middleware('permission:master-data.references.edit')
+            ->name('references.update');
+        Route::patch('references/{type}/{id}/toggle-status', [ReferenceController::class, 'toggleStatus'])
+            ->whereNumber('id')
+            ->middleware('permission:master-data.references.edit')
+            ->name('references.toggle-status');
+        Route::delete('references/{type}/{id}', [ReferenceController::class, 'destroy'])
+            ->whereNumber('id')
+            ->middleware('permission:master-data.references.edit')
+            ->name('references.destroy');
     });
 
     Route::prefix('purchases')->name('purchases.')->group(function () use ($modulePermission) {
